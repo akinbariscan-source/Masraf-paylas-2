@@ -1,6 +1,6 @@
 // Masraf Paylaş-2 – çevrimdışı önbellek.
-// Uygulamayı güncellediğinizde sürüm numarasını artırın (v1 → v2 ...).
-const CACHE = 'masraf-paylas-2-v1';
+// Uygulamayı güncellediğinizde sürüm numarasını artırın (v2 → v3 ...).
+const CACHE = 'masraf-paylas-2-v2';
 const FILES = [
   './',
   './index.html',
@@ -16,22 +16,14 @@ const FILES = [
   './lib/firebase-firestore-compat.js',
   './lib/jspdf.umd.min.js',
   './lib/pdf-fonts.js',
-  './fonts/bricolage-grotesque-latin-600-normal.woff2',
-  './fonts/bricolage-grotesque-latin-700-normal.woff2',
-  './fonts/bricolage-grotesque-latin-ext-600-normal.woff2',
-  './fonts/bricolage-grotesque-latin-ext-700-normal.woff2',
-  './fonts/figtree-latin-400-normal.woff2',
-  './fonts/figtree-latin-500-normal.woff2',
-  './fonts/figtree-latin-600-normal.woff2',
-  './fonts/figtree-latin-700-normal.woff2',
-  './fonts/figtree-latin-ext-400-normal.woff2',
-  './fonts/figtree-latin-ext-500-normal.woff2',
-  './fonts/figtree-latin-ext-600-normal.woff2',
-  './fonts/figtree-latin-ext-700-normal.woff2',
-  './fonts/ibm-plex-mono-latin-500-normal.woff2',
-  './fonts/ibm-plex-mono-latin-600-normal.woff2',
-  './fonts/ibm-plex-mono-latin-ext-500-normal.woff2',
-  './fonts/ibm-plex-mono-latin-ext-600-normal.woff2',
+  './fonts2/plus-jakarta-sans-latin-400-normal.woff2',
+  './fonts2/plus-jakarta-sans-latin-500-normal.woff2',
+  './fonts2/plus-jakarta-sans-latin-600-normal.woff2',
+  './fonts2/plus-jakarta-sans-latin-700-normal.woff2',
+  './fonts2/plus-jakarta-sans-latin-ext-400-normal.woff2',
+  './fonts2/plus-jakarta-sans-latin-ext-500-normal.woff2',
+  './fonts2/plus-jakarta-sans-latin-ext-600-normal.woff2',
+  './fonts2/plus-jakarta-sans-latin-ext-700-normal.woff2',
 ];
 // Bu dosyalar her açılışta önce internetten denenir (güncel kalsınlar), yoksa önbellekten gelir.
 const FRESH = ['index.html', 'app.js', 'firebase-config.js'];
@@ -51,8 +43,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
-  // Firebase sunucularına giden istekler (farklı alan adı) önbelleğe alınmaz
+  // Firebase, Google girişi ve kur servisi (farklı alan adı) önbelleğe alınmaz
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  // Firebase'in giriş penceresi yolları
+  if (url.pathname.includes('/__/')) return;
   const isPage = req.mode === 'navigate';
   const fresh = isPage || FRESH.some((f) => url.pathname.endsWith('/' + f));
   if (fresh) {
