@@ -65,8 +65,6 @@
     return null;
   }
 
-  // Katanya listesi (57 masraf): [ödeyen, kuruş, açıklama, kimin için]
-  const KATANYA = [["BA",900,"Sigara",["AB"]],["AB",4000,"Taksi",["BA","SÇ","AB"]],["BA",6800,"İlk Akşam yemek",["BA","SÇ","AB"]],["BA",1050,"Vermut",["BA","SÇ","AB"]],["BA",5000,"Yürüyüş Turu",["BA","SÇ","AB"]],["BA",5250,"Kızarmış Balık",["BA","SÇ","AB","MY","DYY"]],["BA",1250,"Yemek",["BA","SÇ","AB","MY","DYY"]],["BA",1100,null,["AB"]],["BA",7312,"Bialetti",["AB"]],["BA",1710,"Nespresso",["BA"]],["BA",2000,"Pesto",["AB"]],["BA",4000,"Vermut",["BA","SÇ","AB","MY","DYY"]],["BA",727,"Market",["BA","SÇ"]],["BA",4553,"Veteriner",["BA","SÇ"]],["BA",18050,"Şarap Tadımı",["BA","SÇ","AB","MY","DYY"]],["BA",8250,"Tadım Sonrası İçim",["BA","SÇ","AB","MY","DYY"]],["BA",1750,"Sandviç",["BA","SÇ","AB","MY","DYY"]],["BA",460,null,["BA","SÇ"]],["BA",1500,null,["SÇ"]],["BA",1200,"We Are together  Kruvasan",["BA","SÇ","AB","MY","DYY"]],["AB",800,"KÜPE",["SÇ"]],["BA",600,"Papirüs",["SÇ","BA"]],["BA",600,"Magnet",["SÇ","BA"]],["BA",1300,"Kurabiye",["SÇ","BA"]],["DYY",12700,"Sirakuza Öğle Yemek",["BA","SÇ","AB","MY","DYY"]],["BA",800,"Kilise",["BA","SÇ","AB","DYY"]],["BA",2550,"Taormina Otobüs",["BA","SÇ","AB","MY","DYY"]],["BA",4800,"Sirakuza Otobüs",["BA","SÇ","AB","MY","DYY"]],["BA",3500,"Havaalanı Otobüs",["BA","SÇ","AB","MY","DYY"]],["BA",2320,"Sirakuza Aperol",["BA","SÇ","AB","MY","DYY"]],["DYY",9800,"Akşam Yemek",["BA","SÇ","AB","MY","DYY"]],["BA",2350,"Soğan",["SÇ","BA"]],["BA",1050,"Vermut",["AB","DYY","BA"]],["BA",950,"Sabah",["SÇ","BA"]],["BA",2700,"Tax",["BA","SÇ","AB"]],["BA",3000,"Teleferik",["BA","SÇ"]],["BA",14000,"Pizzacı",["BA","SÇ","AB","MY","DYY"]],["BA",7600,"Sefora",["SÇ"]],["BA",400,null,["SÇ","BA"]],["AB",4600,"İçki",["BA","SÇ","AB","MY","DYY"]],["AB",12210,"Yemek 3/5",["BA","AB","SÇ"]],["BA",2150,"Kahvaltı",["BA","SÇ"]],["BA",16500,"Şarap Tadımı",["BA","SÇ"]],["BA",3700,"Duvar",["BA","SÇ"]],["AB",23600,"Son Akşam Yemek",["BA","SÇ","AB","MY","DYY"]],["BA",1300,"Bambar",["BA","SÇ"]],["BA",2000,"Market",["BA","SÇ"]],["BA",12800,"Market",["BA","SÇ"]],["BA",1200,"Vergi",["BA","SÇ"]],["BA",1600,"Vergi",["BA","SÇ"]],["DYY",14700,"Son Öğlen Pizza",["BA","SÇ","AB","MY","DYY"]],["BA",23637,"OTEL",["AB"]],["BA",23637,"OTEL",["BA","SÇ"]],["BA",21855,"OTEL",["AB"]],["BA",21855,"OTEL",["BA","SÇ"]],["DYY",46565,"Etna Turu",["BA","SÇ","AB"]],["BA",2200,"Çıkış harcı",["SÇ"]]];
 
   const ICON = {
     plus: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>',
@@ -862,7 +860,7 @@
           <p class="hint" style="font-size:.95rem">${T('Bir seyahat açın, para birimini seçin, masrafları girin. <b>Paylaş</b> ile bağlantıyı WhatsApp\'tan gönderin: katılan herkes masrafları görür ve kendi masraflarını ekler. Kimse başkasının masrafını değiştiremez.')}</p>
           <div class="actions">
             <button class="btn btn-primary" data-act="newTrip">${ICON.plus}${T('Yeni seyahat')}</button>
-            <button class="btn btn-outline" data-act="importKatanya">${T('Katanya listesini yükle (57 masraf)')}</button>
+            <button class="btn btn-outline" data-act="openJoin">${ICON.join}${T('Davete katıl')}</button>
           </div>
         </section>`;
       }
@@ -1560,17 +1558,6 @@
     toast(editing ? T('Masraf güncellendi.') : T('Masraf eklendi.'));
   }
 
-  function importKatanya() {
-    const ppl = ['BA', 'AB', 'DYY', 'MY', 'SÇ'];
-    const id = createTrip({
-      title: 'İtalya – Katanya', currency: 'EUR', customCurrency: null, people: ppl,
-      expenses: KATANYA.map(([payer, cents, note, forList]) => ({ date: null, payer, cents, note, for: ppl.filter((p) => forList.includes(p)), category: guessCategory(note) || 'other' })),
-    });
-    openTripById(id);
-    render();
-    window.scrollTo(0, 0);
-  }
-
   function openTripById(id) {
     S.tripId = id; S.view = 'trip'; S.waitTrip = { id, until: Date.now() + 10000 };
     resetForm(); S.personName = '';
@@ -1928,7 +1915,7 @@
           if (t.id && have.has(t.id)) { skipped++; continue; }
           createTrip({
             title: t.title, currency: CURRENCIES[t.currency] ? t.currency : 'EUR', customCurrency: t.customCurrency || null,
-            people: t.people, expenses: t.expenses.filter((e) => e && e.payer && e.cents > 0), importedFrom: t.id || null,
+            people: t.people, expenses: t.expenses.filter((e) => e && e.payer && e.cents > 0).map((e) => Object.assign({}, e, { category: e.category || guessCategory(e.note) })), importedFrom: t.id || null,
           });
           added++;
         }
@@ -2003,7 +1990,6 @@
       case 'closeDialog': S.dialog = null; S.confirm = null; renderOverlay(); if (pendingJoin && !S.joinChoiceMade) { S.joinChoiceMade = true; pendingJoin = null; } break;
       case 'tdCurrency': S.td.currency = el.dataset.cur; renderOverlay(); break;
       case 'saveTrip': saveTripDialog(); break;
-      case 'importKatanya': importKatanya(); break;
       case 'openTrip': S.tripId = el.dataset.id; S.view = 'trip'; resetForm(); S.personName = ''; S.askWho = false; render(); window.scrollTo(0, 0); break;
       case 'askDeleteTrip': S.dialog = { deleteTrip: el.dataset.id }; renderOverlay(); break;
       case 'askLeaveTrip': S.dialog = { leaveTrip: el.dataset.id }; renderOverlay(); break;
@@ -2269,7 +2255,6 @@
 "Seyahatler yükleniyor…": "Loading trips…",
 "Ortak masrafları birlikte tutun": "Track shared expenses together",
 "Bir seyahat açın, para birimini seçin, masrafları girin. <b>Paylaş</b> ile bağlantıyı WhatsApp'tan gönderin: katılan herkes masrafları görür ve kendi masraflarını ekler. Kimse başkasının masrafını değiştiremez.": "Create a trip, pick a currency and enter expenses. Use <b>Share</b> to send the link on WhatsApp: everyone who joins sees the expenses and adds their own. Nobody can change anyone else's expenses.",
-"Katanya listesini yükle (57 masraf)": "Load the Catania list (57 expenses)",
 "Kapalı": "Closed",
 "{n} masraf": [
 "{n} expense",
